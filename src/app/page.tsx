@@ -8,7 +8,14 @@ import Link from "next/link";
 
 export default function HomePage() {
   const [currentShow, setCurrentShow] = useState("Loading...");
-  const [song, setSong] = useState(null);
+  interface Song {
+    title: string | undefined;
+    artist: string | undefined;
+    image: string | null;
+  }
+  
+  const [song, setSong] = useState<Song | null>(null);
+  
 
   useEffect(() => {
     async function fetchNowPlaying() {
