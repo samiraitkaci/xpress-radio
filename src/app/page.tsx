@@ -1,103 +1,118 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Play } from "lucide-react";
+import Link from "next/link";
 
-export default function Home() {
+export default function HomePage() {
+  const [currentShow, setCurrentShow] = useState("Loading...");
+  const [song, setSong] = useState(null);
+
+  useEffect(() => {
+    async function fetchNowPlaying() {
+      try {
+        const res = await fetch("https://api.broadcast.radio/api/nowplaying/2916");
+        const data = await res.json();
+
+        const show = data.body?.current_show?.title;
+        const np = data.body?.now_playing;
+
+        setCurrentShow(show || "Live Show");
+        setSong({
+          title: np?.title,
+          artist: np?.artist,
+          image: np?.artworkUrl ? `https://api.broadcast.radio${np.artworkUrl}` : null,
+        });
+      } catch (err) {
+        console.error("Failed to fetch now playing info:", err);
+      }
+    }
+
+    fetchNowPlaying();
+    const interval = setInterval(fetchNowPlaying, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <main className="text-white font-sans min-h-screen bg-gradient-to-br from-[#8e2de2] via-[#4d0e87] to-[#ff0066] pb-[80px]">
+      <header className="sticky top-0 z-50 bg-white text-[#2b0a59] backdrop-blur-md shadow-md border-b border-white/10 py-1.5">
+        <div className="w-full px-4 py-2 flex items-center justify-start space-x-6 overflow-x-auto">
+          <div className="flex-shrink-0 mr-4">
+            <Link href="/">
+              <Image src="/xpress-logo-purple.png" alt="Xpress Logo" width={64} height={64} className="cursor-pointer" />
+            </Link>
+          </div>
+          <nav className="overflow-x-auto flex-1 w-full md:w-auto md:flex-nowrap flex items-center space-x-6 text-sm md:text-lg scrollbar-thin scrollbar-thumb-white/40 scrollbar-track-transparent">
+            <Link href="https://www.mixcloud.com/xpressradio/">Catch Up</Link>
+            <Link href="/schedule">Schedule</Link>
+            <Link href="#">Presenters</Link>
+            <Link href="#">Get Involved</Link>
+            <Link href="#">Our Studio</Link>
+            <Link href="#">Contact</Link>
+            <Link href="#">About</Link>
+            <Link href="#culture">
+              <Image src="/quench-logo.png" alt="Quench" width={40} height={40} className="object-contain" />
+            </Link>
+          </nav>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </header>
+
+      <section className="relative w-full min-h-[calc(100vh-80px)] text-white overflow-hidden flex items-center justify-center">
+        <div className="absolute inset-0 z-0" style={{ background: "linear-gradient(135deg, #3e1eaa 0%, #6750ff 45%, #fe30a4 100%)" }} />
+        <img src="/x_shapes.svg" alt="" aria-hidden="true" className="absolute inset-0 z-0 w-full h-full object-cover opacity-30" />
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 flex flex-col items-center justify-center h-full">
+          <div className="flex flex-col items-center text-center max-w-xl w-full">
+            <img src="/hero.svg" alt="Xpress Hero Logo" className="w-full max-w-[600px] mb-[-40px]" />
+            <div className="flex flex-col items-center space-y-3 mt-[-20px]">
+              <div className="flex items-center bg-pink-500 text-white font-medium px-5 py-2 rounded-full text-sm shadow-lg">
+                <span className="relative flex w-2 h-2 mr-3">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                </span>
+                On air now: {currentShow}
+              </div>
+              <Link href="/player">
+                <Button className="bg-black hover:bg-pink-600 text-white px-10 py-5 text-xl rounded-full flex items-center gap-2 shadow-xl transition-all duration-200">
+                  <Play className="w-6 h-6 fill-white" />
+                  <span>Listen Live</span>
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="fixed bottom-0 left-0 w-full z-[1000] bg-white border-t border-gray-200 shadow-md text-black">
+        <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            {song && (
+              <>
+                <div className="w-12 h-12 rounded bg-gray-200 overflow-hidden flex-shrink-0">
+                  <Image
+                    src={song.image || "/fallback-artwork.jpg"}
+                    alt="Artwork"
+                    width={48}
+                    height={48}
+                    className="object-cover w-full h-full"
+                  />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold leading-tight">{song.title || "Now Playing"}</p>
+                  <p className="text-xs text-gray-600">{song.artist}</p>
+                </div>
+              </>
+            )}
+          </div>
+
+          <Link href="/player">
+            <button className="bg-black text-white px-4 py-2 rounded-full hover:bg-pink-600 transition-all">
+              <Play className="w-5 h-5 fill-white" />
+            </button>
+          </Link>
+        </div>
+      </div>
+    </main>
   );
 }
